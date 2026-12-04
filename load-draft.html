@@ -2,20 +2,24 @@
 <html>
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>12월 편지 불러오기</title>
 </head>
 <body>
   <p style="font-family: -apple-system, sans-serif; text-align: center; margin-top: 50px; font-size: 18px;">
-    12월 편지 초안을 작성 화면으로 불러오는 중입니다...
+    12월 편지 최신본을 작성 화면으로 불러오는 중입니다...
   </p>
   <script>
-    const data = {
+    (async function() {
+      const fallbackData = {
   "id": "2026-12",
   "isEdit": false,
   "password": "1225",
   "hint": "성탄절은 몇월 몇일인가요? (4자리)",
   "publishedAt": null,
-  "savedAt": "2026-12-04T08:29:37.299386Z",
+  "savedAt": "2026-12-04T09:16:59.615626Z",
   "body": {
     "period": "2026년 12월",
     "title": "2026년 12월 두손 모음 편지",
@@ -78,19 +82,33 @@
       "account": "410190-85-890840 (박O진 ㅅ교사 가상계좌)",
       "holder": "(재)기독교대한성결ㄱ회"
     }
-  }
+  },
+  "draftRev": 4
 };
-    const id = data.id || '2026-12';
-    
-    const draft = {
-      body: data.body,
-      password: data.password || '1225',
-      hint: data.hint || '성탄절은 몇월 몇일인가요? (4자리)',
-      savedAt: new Date().toISOString()
-    };
-    
-    localStorage.setItem('missionletter.draft.' + id, JSON.stringify(draft));
-    window.location.replace('index.html?v=' + Date.now() + '#/write');
+      let data = fallbackData;
+      try {
+        const res = await fetch('draft_12.json?_t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const fresh = await res.json();
+          if ((fresh.draftRev || 0) >= (fallbackData.draftRev || 0)) {
+            data = fresh;
+          }
+        }
+      } catch (e) {
+        console.warn('Fallback to inline draft:', e);
+      }
+
+      const id = data.id || '2026-12';
+      const draft = {
+        body: data.body,
+        password: data.password || '1225',
+        hint: data.hint || '성탄절은 몇월 몇일인가요? (4자리)',
+        appliedServerRev: data.draftRev || 4,
+        savedAt: new Date().toISOString()
+      };
+      localStorage.setItem('missionletter.draft.' + id, JSON.stringify(draft));
+      window.location.replace('index.html?v=' + Date.now() + '#/write');
+    })();
   </script>
 </body>
 </html>
