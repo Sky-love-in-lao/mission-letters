@@ -1,12 +1,12 @@
 // 편지 작성/수정 — PRD v2 §7.2
-import { $, $$, esc, toast, dialog, currentMonthId, periodLabel, copyText } from '../util.js?v=20261204_v53';
-import { getSettings, saveDraft, loadDraft, clearDraft } from '../store.js?v=20261204_v53';
-import { emptyBody, openLetter, countPhotos } from '../letters.js?v=20261204_v53';
-import { checkPassword } from '../crypto.js?v=20261204_v53';
-import { extractDriveId, verifyDriveImage, loadDriveImage, SHARE_HELP, SHARE_CONFIRM, PHOTO_LIMIT_HINT } from '../drive_v2.js?v=20261204_v53';
-import { letterHTML, loadLetterImages, bindPrayers, printLetter } from '../render_v2.js?v=20261204_v53';
-import { shareLink } from '../github.js?v=20261204_v53';
-import { navigate } from '../router.js?v=20261204_v53';
+import { $, $$, esc, toast, dialog, currentMonthId, periodLabel, copyText } from '../util.js?v=20261230_v54';
+import { getSettings, saveDraft, loadDraft, clearDraft } from '../store.js?v=20261230_v54';
+import { emptyBody, openLetter, countPhotos } from '../letters.js?v=20261230_v54';
+import { checkPassword } from '../crypto.js?v=20261230_v54';
+import { extractDriveId, verifyDriveImage, loadDriveImage, SHARE_HELP, SHARE_CONFIRM, PHOTO_LIMIT_HINT } from '../drive_v2.js?v=20261230_v54';
+import { letterHTML, loadLetterImages, bindPrayers, printLetter } from '../render_v2.js?v=20261230_v54';
+import { shareLink } from '../github.js?v=20261230_v54';
+import { navigate } from '../router.js?v=20261230_v54';
 
 let state = null;
 
@@ -51,27 +51,39 @@ export async function renderWrite(root, editId) {
       }
     }
   } else {
-    // 임시저장 복구 — 새로고침·브라우저 종료 후에도 내용을 잃지 않는다.
-    let draft = loadDraft(state.id);
-
-    // 서버에 더 새로운 초안이 있거나 로컬스토리지가 빈 경우, 자동으로 동기화한다.
+    // 월말에 다음 달 새 편지를 미리 준비하는 경우, 서버의 최신 draft.json 의 id 를 우선 따른다.
+    let serverDraft = null;
     try {
-      const monthNum = state.id.split('-')[1];
-      let res = await fetch(`draft_${monthNum}.json?_t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) res = await fetch(`draft.json?_t=${Date.now()}`, { cache: 'no-store' });
+      let res = await fetch(`draft.json?_t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) {
+        const monthNum = state.id.split('-')[1];
+        res = await fetch(`draft_${monthNum}.json?_t=${Date.now()}`, { cache: 'no-store' });
+      }
       if (res.ok) {
-        const serverDraft = await res.json();
-        const isDraftEmpty = !draft?.body?.title || (!draft.body.blocks?.[0]?.value && !draft.body.closing);
-        const serverRev = Number(serverDraft.draftRev || 0);
-        const localRev = Number(draft?.appliedServerRev || 0);
-        const shouldSync = isDraftEmpty || (serverRev > 0 ? serverRev > localRev : (serverDraft.savedAt && (!draft?.savedAt || serverDraft.savedAt > draft.savedAt)));
-        if (shouldSync) {
-          draft = serverDraft;
-          saveDraft(state.id, { body: draft.body, password: draft.password, hint: draft.hint, appliedServerRev: serverRev });
+        const candidate = await res.json();
+        if (candidate?.id && candidate.id >= state.id) {
+          state.id = candidate.id;
+        }
+        if (!candidate?.id || candidate.id === state.id) {
+          serverDraft = candidate;
         }
       }
     } catch (e) {
       console.warn('Failed to sync server draft:', e);
+    }
+
+    // 임시저장 복구 — 새로고침·브라우저 종료 후에도 내용을 잃지 않는다.
+    let draft = loadDraft(state.id);
+
+    if (serverDraft) {
+      const isDraftEmpty = !draft?.body?.title || (!draft.body.blocks?.[0]?.value && !draft.body.closing);
+      const serverRev = Number(serverDraft.draftRev || 0);
+      const localRev = Number(draft?.appliedServerRev || 0);
+      const shouldSync = isDraftEmpty || (serverRev > 0 ? serverRev > localRev : (serverDraft.savedAt && (!draft?.savedAt || serverDraft.savedAt > draft.savedAt)));
+      if (shouldSync) {
+        draft = serverDraft;
+        saveDraft(state.id, { body: draft.body, password: draft.password, hint: draft.hint, appliedServerRev: serverRev });
+      }
     }
 
     if (draft?.body) {
@@ -986,7 +998,7 @@ function preview() {
   back.onclick = e => { if (e.target === back) close(); };
 }
 
-// ── 배포 — 브라우저는 저장소에 직접 쓰지 않는다(github.js?v=20261204_v53 writeBlocked).
+// ── 배포 — 브라우저는 저장소에 직접 쓰지 않는다(github.js?v=20261230_v54 writeBlocked).
 // 여기서는 scripts/publish-letter.mjs 가 그대로 먹는 내용 파일을 내려주고, 발행은 저장소에서 한다.
 function deployFileName() {
   return `letter-${state.id}.json`;
