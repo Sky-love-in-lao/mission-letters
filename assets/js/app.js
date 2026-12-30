@@ -1,12 +1,12 @@
 // 진입점 — 라우팅과 화면 전환 (PRD v2 §2.2, §4)
-import { route, setNotFound, start, navigate, currentPath } from './router.js?v=20261230_v54';
-import { $, esc } from './util.js?v=20261230_v54';
-import { isConfigured, getSettings } from './store.js?v=20261230_v54';
-import { renderSettings } from './views/settings.js?v=20261230_v54';
-import { renderList } from './views/list.js?v=20261230_v54';
-import { renderWrite } from './views/write_v2.js?v=20261230_v54';
-import { renderLetter } from './views/letter.js?v=20261230_v54';
-import { renderArchive, latestLetterId } from './views/archive.js?v=20261230_v54';
+import { route, setNotFound, start, navigate, currentPath } from './router.js?v=20261230_v55';
+import { $, esc } from './util.js?v=20261230_v55';
+import { isConfigured, getSettings } from './store.js?v=20261230_v55';
+import { renderSettings } from './views/settings.js?v=20261230_v55';
+import { renderList } from './views/list.js?v=20261230_v55';
+import { renderWrite } from './views/write_v2.js?v=20261230_v55';
+import { renderLetter } from './views/letter.js?v=20261230_v55';
+import { renderArchive, latestLetterId } from './views/archive.js?v=20261230_v55';
 
 const root = $('#app');
 
