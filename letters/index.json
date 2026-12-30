@@ -2,6 +2,11 @@
   "schemaVersion": 1,
   "letters": [
     {
+      "id": "2027-01",
+      "publishedAt": "2027-01-01",
+      "updatedAt": "2026-12-30T13:48:24.892744Z"
+    },
+    {
       "id": "2026-12",
       "publishedAt": "2026-12-01",
       "updatedAt": "2026-12-04T11:22:24.907105Z"
